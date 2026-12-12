@@ -88,7 +88,12 @@ const openBigPicture = (picture) => {
   socialComments.replaceChildren();
 
   socialCommentCount.classList.remove('hidden');
-  commentsLoader.classList.remove('hidden');
+
+  if (comments.length > 0) {
+    commentsLoader.classList.remove('hidden');
+  } else {
+    commentsLoader.classList.add('hidden');
+  }
 
   renderComments();
 
