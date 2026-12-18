@@ -19,3 +19,4 @@ picturesContainer.addEventListener('click', (evt) => {
 
   openBigPicture(photos[pictureIndex]);
 });
+
