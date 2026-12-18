@@ -1,3 +1,4 @@
+
 const SERVER_URL = 'https://29.javascript.htmlacademy.pro/kekstagram';
 
 const uploadForm = document.querySelector('.img-upload__form');
@@ -9,9 +10,25 @@ const submitButton = document.querySelector('.img-upload__submit');
 const hashtagsField = uploadForm.querySelector('.text__hashtags');
 const descriptionField = uploadForm.querySelector('.text__description');
 
+const previewImage = uploadForm.querySelector('.img-upload__preview img');
+const scaleValueField = uploadForm.querySelector('.scale__control--value');
+const smallerButton = uploadForm.querySelector('.scale__control--smaller');
+const biggerButton = uploadForm.querySelector('.scale__control--bigger');
+
+const effectLevelSlider = uploadForm.querySelector('.effect-level__slider');
+const effectLevelField = uploadForm.querySelector('.effect-level__value');
+const effectLevelContainer = uploadForm.querySelector('.img-upload__effect-level');
+const effectRadios = uploadForm.querySelectorAll('.effects__radio');
+
+const MIN_SCALE = 25;
+const MAX_SCALE = 100;
+const SCALE_STEP = 25;
+
 const MAX_HASHTAGS_COUNT = 5;
 const MAX_HASHTAG_LENGTH = 20;
 const MAX_COMMENT_LENGTH = 140;
+
+let currentScale = MAX_SCALE;
 
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -77,6 +94,150 @@ pristine.addValidator(
   'Комментарий не должен превышать 140 символов'
 );
 
+// Масштабирование изображения
+
+const updateScale = (scale) => {
+  currentScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
+
+  scaleValueField.value = `${currentScale}%`;
+  previewImage.style.transform = `scale(${currentScale / 100})`;
+};
+
+smallerButton.addEventListener('click', () => {
+  updateScale(currentScale - SCALE_STEP);
+});
+
+biggerButton.addEventListener('click', () => {
+  updateScale(currentScale + SCALE_STEP);
+});
+
+// Настройки эффектов
+
+const EFFECTS = {
+  none: {
+    style: 'none',
+    min: 0,
+    max: 100,
+    step: 1,
+    start: 100,
+    unit: '',
+  },
+  chrome: {
+    style: 'grayscale',
+    min: 0,
+    max: 1,
+    step: 0.1,
+    start: 1,
+    unit: '',
+  },
+  sepia: {
+    style: 'sepia',
+    min: 0,
+    max: 1,
+    step: 0.1,
+    start: 1,
+    unit: '',
+  },
+  marvin: {
+    style: 'invert',
+    min: 0,
+    max: 100,
+    step: 1,
+    start: 100,
+    unit: '%',
+  },
+  phobos: {
+    style: 'blur',
+    min: 0,
+    max: 3,
+    step: 0.1,
+    start: 3,
+    unit: 'px',
+  },
+  heat: {
+    style: 'brightness',
+    min: 1,
+    max: 3,
+    step: 0.1,
+    start: 3,
+    unit: '',
+  },
+};
+
+let currentEffect = 'none';
+
+noUiSlider.create(effectLevelSlider, {
+  range: {
+    min: 0,
+    max: 100,
+  },
+  start: 100,
+  step: 1,
+  connect: 'lower',
+});
+
+const applyEffect = (effectName, value) => {
+  const effect = EFFECTS[effectName];
+
+  if (effectName === 'none') {
+    previewImage.style.filter = 'none';
+  } else {
+    previewImage.style.filter = `${effect.style}(${value}${effect.unit})`;
+  }
+
+  effectLevelField.value = value;
+};
+
+const changeEffect = (effectName) => {
+  currentEffect = effectName;
+
+  const effect = EFFECTS[effectName];
+
+  if (effectName === 'none') {
+    effectLevelContainer.classList.add('hidden');
+  } else {
+    effectLevelContainer.classList.remove('hidden');
+  }
+
+  effectLevelSlider.noUiSlider.updateOptions({
+    range: {
+      min: effect.min,
+      max: effect.max,
+    },
+    step: effect.step,
+  });
+
+  effectLevelSlider.noUiSlider.set(effect.start);
+  applyEffect(effectName, effect.start);
+};
+
+effectLevelSlider.noUiSlider.on('update', (values, handle) => {
+  const value = Number(values[handle]);
+
+  applyEffect(currentEffect, value);
+});
+
+effectRadios.forEach((radio) => {
+  radio.addEventListener('change', () => {
+    if (radio.checked) {
+      changeEffect(radio.value);
+    }
+  });
+});
+
+// Сброс настроек редактора
+
+const resetEditor = () => {
+  updateScale(MAX_SCALE);
+
+  const defaultEffect = uploadForm.querySelector('#effect-none');
+  defaultEffect.checked = true;
+
+  changeEffect('none');
+};
+
+// Закрытие формы
+
 const closeUploadOverlay = () => {
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
@@ -84,6 +245,7 @@ const closeUploadOverlay = () => {
   uploadForm.reset();
   uploadInput.value = '';
 
+  resetEditor();
   pristine.reset();
 };
 
@@ -91,6 +253,8 @@ const openUploadOverlay = () => {
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
 };
+
+// Сообщения об отправке
 
 const closeUploadMessage = () => {
   const message = document.querySelector('.success, .error');
@@ -114,6 +278,8 @@ const showUploadMessage = (templateId) => {
   closeButton.addEventListener('click', closeUploadMessage);
 };
 
+// Отправка данных на сервер
+
 const sendData = async (formData) => {
   submitButton.disabled = true;
 
@@ -130,15 +296,17 @@ const sendData = async (formData) => {
     closeUploadOverlay();
     showUploadMessage('success');
   } catch (error) {
-    // The error details are intentionally not shown to users.
     showUploadMessage('error');
   } finally {
     submitButton.disabled = false;
   }
 };
 
+// Обработчики событий
+
 uploadInput.addEventListener('change', () => {
   if (uploadInput.files.length > 0) {
+    resetEditor();
     openUploadOverlay();
   }
 });
@@ -190,3 +358,7 @@ uploadForm.addEventListener('submit', (evt) => {
   const formData = new FormData(uploadForm);
   sendData(formData);
 });
+
+// Начальные настройки редактора
+
+resetEditor();
