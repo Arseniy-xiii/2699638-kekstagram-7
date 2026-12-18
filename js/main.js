@@ -1,13 +1,12 @@
-import { photos } from './data.js';
+
+import { getData } from './api.js';
 import { renderPictures } from './pictures.js';
 import { openBigPicture } from './big-picture.js';
 import './form.js';
 
-renderPictures(photos);
-
 const picturesContainer = document.querySelector('.pictures');
 
-picturesContainer.addEventListener('click', (evt) => {
+const onPicturesContainerClick = (photos, evt) => {
   const pictureElement = evt.target.closest('.picture');
 
   if (!pictureElement || !picturesContainer.contains(pictureElement)) {
@@ -18,4 +17,21 @@ picturesContainer.addEventListener('click', (evt) => {
   const pictureIndex = Array.from(pictureElements).indexOf(pictureElement);
 
   openBigPicture(photos[pictureIndex]);
-});
+};
+
+getData()
+  .then((photos) => {
+    renderPictures(photos);
+
+    picturesContainer.addEventListener('click', (evt) => {
+      onPicturesContainerClick(photos, evt);
+    });
+  })
+  .catch((error) => {
+    if (error) {
+      const template = document.querySelector('#error');
+      const message = template.content.cloneNode(true);
+
+      document.body.append(message);
+    }
+  });
