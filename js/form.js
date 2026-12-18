@@ -45,9 +45,7 @@ const areHashtagsUnique = (value) => {
   return new Set(hashtags).size === hashtags.length;
 };
 
-const isCommentLengthValid = (value) => {
-  return value.length <= MAX_COMMENT_LENGTH;
-};
+const isCommentLengthValid = (value) => value.length <= MAX_COMMENT_LENGTH;
 
 pristine.addValidator(
   hashtagsField,
@@ -94,6 +92,28 @@ const openUploadOverlay = () => {
   document.body.classList.add('modal-open');
 };
 
+const closeUploadMessage = () => {
+  const message = document.querySelector('.success, .error');
+
+  if (message) {
+    message.remove();
+  }
+};
+
+const showUploadMessage = (templateId) => {
+  closeUploadMessage();
+
+  const template = document.querySelector(`#${templateId}`);
+  const message = template.content.cloneNode(true);
+
+  document.body.append(message);
+
+  const messageElement = document.querySelector(`.${templateId}`);
+  const closeButton = messageElement.querySelector(`.${templateId}__button`);
+
+  closeButton.addEventListener('click', closeUploadMessage);
+};
+
 const sendData = async (formData) => {
   submitButton.disabled = true;
 
@@ -108,9 +128,10 @@ const sendData = async (formData) => {
     }
 
     closeUploadOverlay();
-    alert('Изображение успешно отправлено!');
+    showUploadMessage('success');
   } catch (error) {
-    alert('Не удалось отправить изображение. Попробуйте ещё раз.');
+    // The error details are intentionally not shown to users.
+    showUploadMessage('error');
   } finally {
     submitButton.disabled = false;
   }
@@ -128,8 +149,22 @@ uploadCancelButton.addEventListener('click', (evt) => {
 });
 
 document.addEventListener('keydown', (evt) => {
+  if (evt.key === 'Escape' && document.querySelector('.success, .error')) {
+    evt.stopPropagation();
+    closeUploadMessage();
+    return;
+  }
+
   if (evt.key === 'Escape' && !uploadOverlay.classList.contains('hidden')) {
     closeUploadOverlay();
+  }
+});
+
+document.addEventListener('click', (evt) => {
+  const message = document.querySelector('.success, .error');
+
+  if (message && !evt.target.closest('.success__inner, .error__inner')) {
+    closeUploadMessage();
   }
 });
 
