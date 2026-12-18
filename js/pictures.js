@@ -16,6 +16,11 @@ const renderPictures = (pictures) => {
   const picturesContainer = document.querySelector('.pictures');
   const fragment = document.createDocumentFragment();
 
+  // Удаляем ранее отрисованные фотографии
+  picturesContainer.querySelectorAll('.picture').forEach((picture) => {
+    picture.remove();
+  });
+
   pictures.forEach((picture) => {
     fragment.append(createPicture(picture));
   });

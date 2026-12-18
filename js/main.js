@@ -2,11 +2,14 @@
 import { getData } from './api.js';
 import { renderPictures } from './pictures.js';
 import { openBigPicture } from './big-picture.js';
+import { setFilters } from './filters.js';
 import './form.js';
 
 const picturesContainer = document.querySelector('.pictures');
 
-const onPicturesContainerClick = (photos, evt) => {
+let currentPhotos = [];
+
+const onPicturesContainerClick = (evt) => {
   const pictureElement = evt.target.closest('.picture');
 
   if (!pictureElement || !picturesContainer.contains(pictureElement)) {
@@ -16,16 +19,21 @@ const onPicturesContainerClick = (photos, evt) => {
   const pictureElements = picturesContainer.querySelectorAll('.picture');
   const pictureIndex = Array.from(pictureElements).indexOf(pictureElement);
 
-  openBigPicture(photos[pictureIndex]);
+  openBigPicture(currentPhotos[pictureIndex]);
+};
+
+const updatePictures = (photos) => {
+  currentPhotos = photos;
+  renderPictures(currentPhotos);
 };
 
 getData()
   .then((photos) => {
-    renderPictures(photos);
+    updatePictures(photos);
 
-    picturesContainer.addEventListener('click', (evt) => {
-      onPicturesContainerClick(photos, evt);
-    });
+    setFilters(photos, updatePictures);
+
+    picturesContainer.addEventListener('click', onPicturesContainerClick);
   })
   .catch((error) => {
     if (error) {
@@ -35,3 +43,4 @@ getData()
       document.body.append(message);
     }
   });
+
