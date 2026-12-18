@@ -1,7 +1,7 @@
-
 import { photos } from './data.js';
 import { renderPictures } from './pictures.js';
 import { openBigPicture } from './big-picture.js';
+import './form.js';
 
 renderPictures(photos);
 
@@ -19,4 +19,3 @@ picturesContainer.addEventListener('click', (evt) => {
 
   openBigPicture(photos[pictureIndex]);
 });
-
