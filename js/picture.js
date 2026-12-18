@@ -51,7 +51,8 @@ const renderComments = () => {
 
   shownCommentsCount += nextComments.length;
 
-  socialCommentCount.firstChild.textContent = `${shownCommentsCount} из `;
+  socialCommentCount.textContent =
+    `${shownCommentsCount} из ${comments.length} комментариев`;
 
   if (shownCommentsCount >= comments.length) {
     commentsLoader.classList.add('hidden');
@@ -88,12 +89,7 @@ const openBigPicture = (picture) => {
   socialComments.replaceChildren();
 
   socialCommentCount.classList.remove('hidden');
-
-  if (comments.length > 0) {
-    commentsLoader.classList.remove('hidden');
-  } else {
-    commentsLoader.classList.add('hidden');
-  }
+  commentsLoader.classList.remove('hidden');
 
   renderComments();
 
