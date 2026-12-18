@@ -1,5 +1,5 @@
 
-const SERVER_URL = 'https://29.javascript.htmlacademy.pro/kekstagram';
+import { sendData } from './api.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = document.querySelector('.img-upload__input');
@@ -280,23 +280,26 @@ const showUploadMessage = (templateId) => {
 
 // Отправка данных на сервер
 
-const sendData = async (formData) => {
+const onUploadFormSubmit = async (evt) => {
+  evt.preventDefault();
+
+  if (!pristine.validate()) {
+    return;
+  }
+
   submitButton.disabled = true;
 
   try {
-    const response = await fetch(SERVER_URL, {
-      method: 'POST',
-      body: formData,
-    });
+    const formData = new FormData(uploadForm);
 
-    if (!response.ok) {
-      throw new Error(`Ошибка сервера: ${response.status}`);
-    }
+    await sendData(formData);
 
     closeUploadOverlay();
     showUploadMessage('success');
   } catch (error) {
-    showUploadMessage('error');
+    if (error) {
+      showUploadMessage('error');
+    }
   } finally {
     submitButton.disabled = false;
   }
@@ -348,16 +351,7 @@ descriptionField.addEventListener('keydown', (evt) => {
   }
 });
 
-uploadForm.addEventListener('submit', (evt) => {
-  evt.preventDefault();
-
-  if (!pristine.validate()) {
-    return;
-  }
-
-  const formData = new FormData(uploadForm);
-  sendData(formData);
-});
+uploadForm.addEventListener('submit', onUploadFormSubmit);
 
 // Начальные настройки редактора
 
